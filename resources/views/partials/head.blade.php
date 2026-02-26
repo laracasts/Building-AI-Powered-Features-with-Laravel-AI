@@ -1,5 +1,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="csrf-token" content="{{ csrf_token() }}" />
 
 <title>{{ $title ?? config('app.name') }}</title>
 
@@ -12,3 +13,44 @@
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @fluxAppearance
+
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('ticketChatDemo', (ticketId, initialResponse = '') => ({
+            ticketId,
+            prompt: '',
+            response: initialResponse,
+            async send() {
+                const message = this.prompt.trim();
+
+                if (message.length < 3) {
+                    return;
+                }
+
+                this.prompt = '';
+
+                try {
+                    const response = await fetch(`/tickets/${this.ticketId}/ai/chat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        },
+                        body: JSON.stringify({message}),
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message);
+                    }
+
+                    this.response = data.message ?? '';
+                } catch (error) {
+                    console.error(error);
+                }
+            }
+        }));
+    });
+</script>
