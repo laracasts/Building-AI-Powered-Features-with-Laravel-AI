@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\TicketChatController;
+use App\Http\Controllers\TicketDraftReplyStreamController;
 use App\Http\Controllers\TicketTriageController;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('tickets/{ticket}/ai/chat', TicketChatController::class)
         ->name('tickets.ai.chat');
+
+    Route::post('tickets/{ticket}/ai/draft-reply/stream', TicketDraftReplyStreamController::class)
+        ->name('tickets.ai.draft-reply.stream');
 });
 
 require __DIR__.'/settings.php';

@@ -50,6 +50,64 @@
                 } catch (error) {
                     console.error(error);
                 }
+            },
+        }));
+
+        Alpine.data('ticketDraftDemo', (ticketId, initialDraft = '') => ({
+            ticketId,
+            draft: initialDraft,
+            prompt: '',
+            controller: null, 
+            async streamDraft() {
+                this.draft = '';
+                this.controller = new AbortController();
+
+                const response = await fetch(`/tickets/${this.ticketId}/ai/draft-reply/stream`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'text/event-stream',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    signal: this.controller.signal
+                });
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while(true) {
+                    const {value, done} = await reader.read();
+                    if (done) break;
+
+                    buffer += decoder.decode(value, {stream: true});
+
+                    const parts = buffer.split('\n\n');
+                    buffer = parts.pop() ?? '';
+
+                    for (const part of parts) {
+                        if (!part.startsWith('data: ')) continue;
+                        const payload = part.replace('data: ', '').trim();
+
+                        if (payload === '[DONE]') return;
+
+                        try {
+                            const event = JSON.parse(payload);
+                            if (event.type === 'text_delta') {
+                                this.draft += event.delta;
+                            }
+                        } catch (error) {
+                            console.error(error);
+                        }
+                    }
+                }
+            },
+            cancelStream() {
+                this.controller?.abort();
+            }, 
+            insertIntoReply() {
+                const replyBox = document.querySelector('[data-ticket-reply]');
+
+                replyBox.value = this.draft;
             }
         }));
     });
