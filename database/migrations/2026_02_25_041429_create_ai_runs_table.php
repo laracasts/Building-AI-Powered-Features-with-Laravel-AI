@@ -15,7 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('team_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('ticket_id')->constrained()->nullOnDelete();
+            $table->foreignId('ticket_id')
+                ->nullable()
+                ->constrained()
+                ->nullOnDelete();
             $table->string('feature_key');
             $table->string('status');
             $table->string('provider')->nullable();
