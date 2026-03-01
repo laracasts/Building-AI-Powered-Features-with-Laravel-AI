@@ -51,19 +51,8 @@ class TicketTriageController extends Controller
             $run->update([
                 'status' => 'succeeded',
                 'finished_at' => now(),
+                'invocation_id' => $response->invocationId
             ]);
-
-            if (isset($response->usage)) {
-                $usage = $response->usage;
-
-                AiUsage::create([
-                    'ai_run_id' => $run->id,
-                    'prompt_tokens' => $usage->promptTokens ?? 0,
-                    'completion_tokens' => $usage->completionTokens ?? 0,
-                    'total_tokens' => $usage->totalTokens ?? 0,
-                    'cost_usd' => $usage->costUsd ?? null,
-                ]);
-            }
 
             return response()->json([
                 'status' => 'ok',
