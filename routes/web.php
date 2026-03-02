@@ -56,3 +56,5 @@ Route::middleware(['auth', 'ai.budget'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+require __DIR__.'/mcp.php';
+

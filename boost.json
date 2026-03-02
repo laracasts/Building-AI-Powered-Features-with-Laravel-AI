@@ -1,0 +1,10 @@
+{
+    "agents": [
+        "codex",
+        "claude_code"
+    ],
+    "guidelines": true,
+    "packages": [
+        "laravel/ai"
+    ]
+}
